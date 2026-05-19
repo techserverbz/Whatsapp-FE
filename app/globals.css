@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Deep, warm charcoals — not pure black. Closer to editorial dark (think The Verge's night view). */
+  --bg-0: #0b0c0e;         /* app canvas — darkest */
+  --bg-1: #111316;         /* sessions pane */
+  --bg-2: #171a1d;         /* chat list */
+  --bg-3: #1d2125;         /* active chat */
+  --bg-4: #242930;         /* elevated surfaces (hover, input) */
+
+  --fg-0: #e9ecef;         /* primary text */
+  --fg-1: #aab4bd;         /* secondary */
+  --fg-2: #6c757d;         /* tertiary — timestamps, labels */
+  --fg-3: #3f464c;         /* borders, rails */
+
+  --line: rgba(255, 255, 255, 0.06);
+  --line-strong: rgba(255, 255, 255, 0.1);
+
+  /* Dominant accent — emerald, but pulled toward teal so it feels less "consumer WhatsApp" */
+  --accent: #00a884;
+  --accent-dim: #008369;
+  --accent-bubble: #005c4b;  /* outgoing message bubble — darker for legibility */
+  --accent-bubble-fg: #e9ffef;
+
+  /* Inbound bubble */
+  --in-bubble: #202427;
+  --in-bubble-fg: #e9ecef;
+
+  /* Signal colors */
+  --amber: #f5a524;
+  --rose: #f43f5e;
+
+  /* Type scale anchors */
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg-0: var(--bg-0);
+  --color-bg-1: var(--bg-1);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-bg-4: var(--bg-4);
+  --color-fg-0: var(--fg-0);
+  --color-fg-1: var(--fg-1);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-accent-bubble: var(--accent-bubble);
+  --color-accent-bubble-fg: var(--accent-bubble-fg);
+  --color-in-bubble: var(--in-bubble);
+  --color-in-bubble-fg: var(--in-bubble-fg);
+  --color-amber: var(--amber);
+  --color-rose: var(--rose);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  height: 100%;
+  background: var(--bg-0);
+  color: var(--fg-0);
+  font-family: var(--font-sans), "Helvetica Neue", system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01", "ss03";   /* expose Geist's stylistic sets */
+  letter-spacing: -0.008em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Scrollbar — subtle, dark-mode native */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--fg-3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--fg-2); }
+
+/* Subtle pattern for the message area — WhatsApp's signature backdrop, reinterpreted. */
+.bg-chat-pattern {
+  background-color: var(--bg-3);
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(255,255,255,0.015) 1px, transparent 1px),
+    radial-gradient(circle at 75% 75%, rgba(0, 168, 132, 0.025) 1px, transparent 1px);
+  background-size: 24px 24px, 32px 32px;
+  background-position: 0 0, 12px 16px;
+}
+
+/* Pulse dot for sync indicator */
+.pulse-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 0 rgba(245, 165, 36, 0.7);
+  animation: pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 165, 36, 0.6); }
+  50%      { box-shadow: 0 0 0 6px rgba(245, 165, 36, 0); }
+}
+
+/* Typography helpers — editorial eyebrows */
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  font-weight: 500;
+}
+
+/* Message bubble polish */
+.bubble-out {
+  background: var(--accent-bubble);
+  color: var(--accent-bubble-fg);
+  border-radius: 8px 2px 8px 8px;
+}
+.bubble-in {
+  background: var(--in-bubble);
+  color: var(--in-bubble-fg);
+  border-radius: 2px 8px 8px 8px;
+}
+
+/* Focus ring — accent, subtle */
+:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Noise grain overlay for a film-like texture on the app shell */
+.grain::before {
+  content: "";
+  position: fixed; inset: 0; pointer-events: none; z-index: 1;
+  opacity: 0.035; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
