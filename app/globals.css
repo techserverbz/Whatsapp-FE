@@ -129,6 +129,72 @@ html, body {
   outline-offset: 2px;
 }
 
+/* ── Smoothness ─────────────────────────────────────────────── */
+/* Momentum scrolling + paint isolation so long message lists stay smooth. */
+.msg-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  will-change: scroll-position;
+}
+.msg-scroll > * { contain: layout style; }
+
+/* Whole conversation fades in when you switch chats. */
+.chat-fade { animation: chatFade 0.22s ease-out; }
+@keyframes chatFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Each bubble rises in gently. */
+.msg-enter { animation: msgEnter 0.18s ease-out both; }
+@keyframes msgEnter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Media reserves space + fades in so loading images don't shift the layout. */
+.media-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.media-frame img, .media-frame video { display: block; }
+.media-fade { animation: mediaFade 0.25s ease-out; }
+@keyframes mediaFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Shimmer placeholder shown while media downloads — keeps scrolling smooth. */
+.media-shimmer {
+  position: absolute; inset: 0;
+  background: linear-gradient(100deg,
+    rgba(255,255,255,0.04) 30%,
+    rgba(255,255,255,0.10) 50%,
+    rgba(255,255,255,0.04) 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+/* Download affordance on media — visible on hover/focus. */
+.media-dl {
+  position: absolute; top: 6px; right: 6px;
+  width: 28px; height: 28px; border-radius: 9999px;
+  display: grid; place-items: center;
+  background: rgba(0, 0, 0, 0.55); color: #fff;
+  opacity: 0; transition: opacity 0.15s ease, background 0.15s ease;
+  backdrop-filter: blur(2px);
+}
+.media-frame:hover .media-dl, .media-dl:focus-visible { opacity: 1; }
+.media-dl:hover { background: rgba(0, 0, 0, 0.75); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-fade, .msg-enter, .media-fade { animation: none; }
+}
+
 /* Noise grain overlay for a film-like texture on the app shell */
 .grain::before {
   content: "";
